@@ -1,5 +1,5 @@
 <?php
-require_once 'controllers/MovieController.php';
+require_once '/home/djoundi/W-WEB-102-LYN-1-1-my_cinema-4/backend/config/Database.php';
 
 $action = $_GET['action'] ?? null;
 

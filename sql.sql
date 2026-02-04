@@ -1,4 +1,4 @@
--- 1. Création de la base et des tables (votre code existant)
+-- création de table
 CREATE DATABASE IF NOT EXISTS my_cinema;
 USE my_cinema;
 
@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS screenings (
     FOREIGN KEY (room_id) REFERENCES rooms(id)
 );
 
+-- film
 INSERT INTO movies (title, description, duration, release_year, genre, director) VALUES
 ('Inception', 'Un voleur qui subtilise des secrets par le biais du rêve.', 148, 2010, 'Sci-Fi', 'Christopher Nolan'),
 ('Interstellar', 'Un voyage à travers un trou de ver pour sauver l''humanité.', 169, 2014, 'Sci-Fi', 'Christopher Nolan'),
@@ -46,13 +47,13 @@ INSERT INTO movies (title, description, duration, release_year, genre, director)
 ('Seven', 'Deux inspecteurs traquent un tueur utilisant les 7 péchés capitaux.', 127, 1995, 'Thriller', 'David Fincher'),
 ('Django Unchained', 'Un esclave libéré s''associe à un chasseur de primes.', 165, 2012, 'Western', 'Quentin Tarantino');
 
-
+-- salle
 INSERT INTO rooms (name, capacity, type) VALUES
 ('Salle Prestige', 50, 'IMAX'),
 ('Salle 2', 120, 'Standard'),
 ('Salle 3', 80, '3D');
 
-
+-- horaire
 INSERT INTO screenings (movie_id, room_id, start_time) VALUES
 (1, 1, '2024-05-20 20:00:00'),
 (2, 2, '2024-05-20 21:00:00');

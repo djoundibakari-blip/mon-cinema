@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/repositories/MovieRepository.php';
+require_once __DIR__ . '/MovieControllers.php';
 
 class MovieController {
     private $movieRepo;

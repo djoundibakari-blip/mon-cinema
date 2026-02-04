@@ -1,11 +1,11 @@
 <?php
-require_once __DIR__ . '/config/Database.php';
+require_once __DIR__ . '/../config/Database.php';
 
 class MovieRepository {
     private $db;
 
-    public function __construct() { 
-        $this->db = new Database::getConnection();
+    public function __construct() {
+        $this->db = Database::getConnection();
     }
 
     public function findAll() {
