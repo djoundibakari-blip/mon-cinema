@@ -1,13 +1,17 @@
 <?php
-require_once '/home/djoundi/W-WEB-102-LYN-1-1-my_cinema-4/backend/config/Database.php';
+namespace Backend\Config;
 
-$action = $_GET['action'] ?? null;
+use PDO;
 
-if ($action === 'list_movies') {
-    $controller = new MovieController();
-    $controller->listMovies();
-} else {
-    header('Content-Type: application/json');
-    http_response_code(404);
-    echo json_encode(["message" => "Action non reconnue"]);
+class Database {
+    public static function getConnection(): PDO {
+        return new PDO(
+            "mysql:host=localhost;dbname=my_cinema;charset=utf8",
+            "root",
+            "",
+            [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION
+            ]
+        );
+    }
 }

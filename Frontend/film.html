@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>My Cinema - Catalogue des Films</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+    <nav class="bg-slate-800 p-4 shadow-md">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="text-white text-2xl font-bold flex items-center">
+                <span class="mr-4 text-red-500">My Cinema Admin</span>
+                <div class="space-x-4 text-sm font-normal">
+                    <a href="index.html" class="text-gray-300 hover:text-white transition">Accueil</a>
+                    <a href="films.html" class="text-white border-b-2 border-red-500 pb-1">Films</a>
+                    <a href="salles.html" class="text-gray-300 hover:text-white transition">Salles</a>
+                    <a href="planning.html" class="text-gray-300 hover:text-white transition">Planning</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="bg-white border-b py-10 px-6">
+        <div class="container mx-auto text-center">
+            <h1 class="text-4xl font-extrabold text-slate-900 mb-2 underline decoration-blue-600">NOTRE COLLECTION</h1>
+            <p class="text-gray-600 italic">Liste complète des films disponibles</p>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-12">
+        <div id="movie-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <p class="text-center col-span-full text-gray-400">Chargement des films depuis la base de données...</p>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            fetch('../backend/index.php?action=list_movies') 
+                .then(res => res.json())
+                .then(movies => {
+                    const grid = document.getElementById('movie-grid');
+                    grid.innerHTML = movies.map(m => `
+                        <div class="bg-white rounded-xl shadow-lg border-t-4 border-blue-600 p-6">
+                            <h2 class="text-xl font-bold text-gray-800 mb-2">${m.title}</h2>
+                            <p class="text-gray-500 text-xs mb-4 uppercase tracking-widest">${m.genre} | ${m.director}</p>
+                            <p class="text-gray-600 text-sm mb-4 line-clamp-3">${m.description}</p>
+                            <div class="text-right text-xs font-bold text-blue-600">${m.release_year} • ${m.duration} MIN</div>
+                        </div>
+                    `).join('');
+                });
+        });
+    </script>
+</body>
+</html>

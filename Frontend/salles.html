@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>My Cinema - Nos Salles</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+    <nav class="bg-slate-800 p-4 shadow-md">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="text-white text-2xl font-bold flex items-center">
+                <span class="mr-4 text-red-500">My Cinema Admin</span>
+                <div class="space-x-4 text-sm font-normal">
+                    <a href="index.html" class="text-gray-300 hover:text-white transition">Accueil</a>
+                    <a href="films.html" class="text-gray-300 hover:text-white transition">Films</a>
+                    <a href="salles.html" class="text-white border-b-2 border-green-500 pb-1">Salles</a>
+                    <a href="planning.html" class="text-gray-300 hover:text-white transition">Planning</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="bg-white border-b py-10 px-6 text-center">
+        <h1 class="text-4xl font-extrabold text-slate-900 mb-2 underline decoration-green-600">NOS SALLES</h1>
+        <p class="text-gray-600 italic">Infrastructures et capacités</p>
+    </header>
+
+    <main class="container mx-auto px-4 py-12">
+        <div id="rooms-list" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            </div>
+    </main>
+
+    <script>
+        fetch('../backend/index.php?action=list_rooms')
+            .then(res => res.json())
+            .then(rooms => {
+                const list = document.getElementById('rooms-list');
+                list.innerHTML = rooms.map(r => `
+                    <div class="bg-white rounded-xl shadow-lg border-l-8 border-green-600 p-6 flex justify-between items-center">
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-800">${r.name}</h2>
+                            <span class="inline-block bg-green-100 text-green-800 text-xs px-2 py-1 rounded mt-2">${r.type}</span>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-3xl font-black text-gray-300">${r.capacity}</div>
+                            <div class="text-xs uppercase text-gray-400 font-bold">Sièges</div>
+                        </div>
+                    </div>
+                `).join('');
+            });
+    </script>
+</body>
+</html>

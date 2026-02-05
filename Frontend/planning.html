@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>My Cinema - Planning</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+    <nav class="bg-slate-800 p-4 shadow-md">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="text-white text-2xl font-bold flex items-center">
+                <span class="mr-4 text-red-500">My Cinema Admin</span>
+                <div class="space-x-4 text-sm font-normal">
+                    <a href="index.html" class="text-gray-300 hover:text-white transition">Accueil</a>
+                    <a href="films.html" class="text-gray-300 hover:text-white transition">Films</a>
+                    <a href="salles.html" class="text-gray-300 hover:text-white transition">Salles</a>
+                    <a href="planning.html" class="text-white border-b-2 border-red-500 pb-1">Planning</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-4 py-12">
+        <h1 class="text-3xl font-black text-slate-900 mb-8 border-b-4 border-red-600 inline-block">SÉANCES PRÉVUES</h1>
+        
+        <div id="screenings-list" class="space-y-4">
+            </div>
+    </main>
+
+    <script>
+        fetch('../backend/index.php?action=list_screenings')
+            .then(res => res.json())
+            .then(screenings => {
+                const list = document.getElementById('screenings-list');
+                list.innerHTML = screenings.map(s => `
+                    <div class="bg-white rounded-lg shadow p-6 flex justify-between items-center hover:bg-red-50 transition">
+                        <div class="flex items-center space-x-6">
+                            <div class="text-2xl font-mono font-bold text-red-600">${s.start_time.split(' ')[1].substring(0,5)}</div>
+                            <div>
+                                <div class="text-lg font-bold text-gray-800">${s.movie_title}</div>
+                                <div class="text-sm text-gray-500 italic">${s.room_name}</div>
+                            </div>
+                        </div>
+                        <button class="bg-slate-800 text-white px-4 py-2 rounded text-sm hover:bg-red-600 transition">Réserver</button>
+                    </div>
+                `).join('');
+            });
+    </script>
+</body>
+</html>
