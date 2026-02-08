@@ -1,5 +1,8 @@
 <?php
+// backend/models/movie.php
+
 class Movie {
+    // Les infos d'un film
     public $id;
     public $title;
     public $description;
@@ -9,6 +12,7 @@ class Movie {
     public $director;
 
     public function __construct($data = []) {
+        // Je remplis l'objet avec les données reçues
         $this->id = $data['id'] ?? null;
         $this->title = $data['title'] ?? null;
         $this->description = $data['description'] ?? null;

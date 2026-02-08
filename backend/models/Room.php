@@ -2,6 +2,7 @@
 // backend/models/Room.php
 
 class Room {
+    // Les infos d'une salle
     public $id;
     public $name;
     public $capacity;
@@ -9,12 +10,12 @@ class Room {
     public $active;
 
     public function __construct($data = []) {
-        // J'initialise les propriétés de ma salle avec les données de la base
+        // Je mets les bonnes valeurs pour chaque salle
         $this->id = $data['id'] ?? null;
         $this->name = $data['name'] ?? null;
         $this->capacity = $data['capacity'] ?? null;
         $this->type = $data['type'] ?? null;
-        // Par défaut, je considère la salle comme active
+        // Par défaut elle est ouverte (active)
         $this->active = $data['active'] ?? true;
     }
 }
