@@ -20,12 +20,11 @@
             </form>
         </section>
 
-        <div id="movies-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            </div>
+        <div id="movies-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8"></div>
     </main>
 
     <script>
-        const API_URL = '../backend/Database.php'; // Ton routeur s'appelle Database.php
+        const API_URL = '../backend/Database.php';
 
         function loadMovies() {
             fetch(`${API_URL}?action=list_movies`)
@@ -33,12 +32,11 @@
                 .then(movies => {
                     const grid = document.getElementById('movies-grid');
                     grid.innerHTML = movies.map(m => `
-                        <div class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-2xl transition p-5 relative">
-                            <button onclick="deleteMovie(${m.id})" class="absolute top-2 right-2 text-red-500 hover:text-red-700 font-bold">✕</button>
-                            <h3 class="text-xl font-black text-slate-800 mb-2">${m.title}</h3>
-                            <p class="text-gray-600 text-sm mb-4 line-clamp-3">${m.description || 'Pas de synopsis.'}</p>
-                            <p class="text-gray-500 text-xs mb-4 uppercase font-semibold">${m.genre} | ${m.director}</p>
-                            <div class="text-right text-xs font-bold text-blue-600">${m.release_year} • ${m.duration} MIN</div>
+                        <div class="bg-white rounded-xl shadow-md p-5 relative">
+                            <button onclick="deleteMovie(${m.id})" class="absolute top-2 right-2 text-red-500 font-bold">✕</button>
+                            <h3 class="text-xl font-black text-slate-800">${m.title}</h3>
+                            <p class="text-gray-600 text-sm my-2">${m.description || ''}</p>
+                            <div class="text-blue-600 font-bold text-xs">${m.release_year} • ${m.duration} MIN</div>
                         </div>
                     `).join('');
                 });
@@ -49,38 +47,23 @@
             const data = {
                 title: document.getElementById('title').value,
                 director: document.getElementById('director').value,
-                release_year: parseInt(document.getElementById('release_year').value),
-                duration: parseInt(document.getElementById('duration').value),
+                release_year: document.getElementById('release_year').value,
+                duration: document.getElementById('duration').value,
                 genre: document.getElementById('genre').value,
                 description: document.getElementById('description').value
             };
-
             fetch(`${API_URL}?action=create_movie`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(data)
-            })
-            .then(res => res.json())
-            .then(res => {
-                if(res.success) {
-                    alert("Film ajouté avec succès !");
-                    document.getElementById('movie-form').reset();
-                    loadMovies();
-                }
-            });
+            }).then(() => { loadMovies(); e.target.reset(); });
         });
 
         function deleteMovie(id) {
-            if(confirm("Supprimer ce film ?")) {
-                fetch(`${API_URL}?action=delete_movie&id=${id}`, { method: 'DELETE' })
-                .then(res => res.json())
-                .then(res => {
-                    if(res.error) alert(res.error);
-                    else loadMovies();
-                });
+            if(confirm("Supprimer ?")) {
+                fetch(`${API_URL}?action=delete_movie&id=${id}`).then(() => loadMovies());
             }
         }
-
         loadMovies();
     </script>
 </body>

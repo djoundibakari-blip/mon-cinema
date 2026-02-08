@@ -1,32 +1,42 @@
-// On définit l'URL vers ton routeur (ton fichier Database.php à la racine du backend)
 const API_URL = '../backend/Database.php';
 
-// Cette fonction va chercher les données en SQL et les injecte dans les menus déroulants
-function chargerLesChoixSQL() {
-    // 1. Récupération des FILMS
-    fetch(`${API_URL}?action=list_movies`)
-        .then(res => res.json())
-        .then(movies => {
-            const movieSelect = document.getElementById('movie_id');
-            if (movieSelect) {
-                // On remplit le <select> avec les titres et IDs de ta table 'movies'
-                movieSelect.innerHTML = '<option value="">-- Sélectionner un film --</option>' + 
-                    movies.map(m => `<option value="${m.id}">${m.title}</option>`).join('');
-            }
-        });
+async function chargerLesChoixSQL() {
+    try {
+        // 1. Charger les FILMS
+        const resMovies = await fetch(`${API_URL}?action=list_movies`);
+        const movies = await resMovies.json();
+        
+        const movieSelect = document.getElementById('movie_id');
+        if (movieSelect) {
+            // On initialise avec une option vide par défaut
+            movieSelect.innerHTML = '<option value="">-- Sélectionner un film --</option>';
+            // On ajoute chaque film de la base de données
+            movies.forEach(movie => {
+                const option = document.createElement('option');
+                option.value = movie.id; // L'ID SQL
+                option.textContent = movie.title; // Le titre visible
+                movieSelect.appendChild(option);
+            });
+        }
 
-    // 2. Récupération des SALLES
-    fetch(`${API_URL}?action=list_rooms`)
-        .then(res => res.json())
-        .then(rooms => {
-            const roomSelect = document.getElementById('room_id');
-            if (roomSelect) {
-                // On remplit le <select> avec les noms et IDs de ta table 'rooms'
-                roomSelect.innerHTML = '<option value="">-- Choisir une salle --</option>' + 
-                    rooms.map(r => `<option value="${r.id}">${r.name} (${r.type})</option>`).join('');
-            }
-        });
+        // 2. Charger les SALLES
+        const resRooms = await fetch(`${API_URL}?action=list_rooms`);
+        const rooms = await resRooms.json();
+        
+        const roomSelect = document.getElementById('room_id');
+        if (roomSelect) {
+            roomSelect.innerHTML = '<option value="">-- Choisir une salle --</option>';
+            rooms.forEach(room => {
+                const option = document.createElement('option');
+                option.value = room.id;
+                option.textContent = `${room.name} (${room.type})`;
+                roomSelect.appendChild(option);
+            });
+        }
+    } catch (error) {
+        console.error("Erreur lors du chargement des données SQL :", error);
+    }
 }
 
-// On lance la fonction dès que la page est prête
+// Crucial : On attend que le DOM soit prêt
 document.addEventListener('DOMContentLoaded', chargerLesChoixSQL);
