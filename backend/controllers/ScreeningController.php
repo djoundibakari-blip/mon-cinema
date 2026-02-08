@@ -7,35 +7,29 @@ class ScreeningController {
     private $screeningRepo;
 
     public function __construct() {
+        // Pour gérer le planning
         $this->screeningRepo = new \Backend\Repositories\ScreeningRepository();
     }
 
     public function listScreenings() {
+        // Voir toutes les séances
         $screenings = $this->screeningRepo->findAll();
         header('Content-Type: application/json');
         echo json_encode($screenings);
     }
 
     public function createScreening() {
-        // On récupère les données envoyées par le formulaire (movie_id, room_id, start_time)
+        // Récupère les infos et crée la séance
         $data = json_decode(file_get_contents("php://input"), true);
-        header('Content-Type: application/json');
-
-        // 1. On vérifie si les données sont complètes
-        if (!isset($data['movie_id']) || !isset($data['room_id']) || !isset($data['start_time'])) {
+        
+        // Petite sécurité : je vérifie que j'ai tout reçu
+        if (!isset($data['movie_id']) || !isset($data['room_id'])) {
             http_response_code(400);
-            echo json_encode(["error" => "Données incomplètes."]);
+            echo json_encode(["error" => "Il manque des infos"]);
             return;
         }
 
-        // 2. On appelle la création dans le repository
         $success = $this->screeningRepo->create($data);
-
-        if ($success) {
-            echo json_encode(["success" => true]);
-        } else {
-            http_response_code(500);
-            echo json_encode(["error" => "Erreur lors de l'insertion en base de données."]);
-        }
+        echo json_encode(["success" => $success]);
     }
 }
