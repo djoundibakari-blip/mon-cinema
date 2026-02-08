@@ -8,10 +8,12 @@ class ScreeningRepository {
     private $db;
 
     public function __construct() {
+        // Connexion SQL
         $this->db = Database::getConnection();
     }
 
     public function findAll() {
+        // Je récupère les séances en joignant les noms des films et des salles
         $query = "SELECT s.*, m.title as movie_title, r.name as room_name 
                   FROM screenings s
                   JOIN movies m ON s.movie_id = m.id
@@ -23,6 +25,7 @@ class ScreeningRepository {
     }
 
     public function create($data) {
+        // J'insère une nouvelle séance dans le planning
         try {
             $query = "INSERT INTO screenings (movie_id, room_id, start_time) 
                       VALUES (:movie_id, :room_id, :start_time)";
@@ -33,6 +36,7 @@ class ScreeningRepository {
                 ':start_time' => $data['start_time']
             ]);
         } catch (\PDOException $e) {
+            // Si ça rate, je renvoie faux
             return false;
         }
     }

@@ -1,7 +1,6 @@
 <?php
 namespace Backend\Repositories;
 
-// IMPORTATION INDISPENSABLE : On dit à PHP d'aller chercher Database dans Config
 use Backend\Config\Database; 
 use PDO;
 
@@ -9,11 +8,12 @@ class MovieRepository {
     private $db;
 
     public function __construct() {
-        // Maintenant, Database est reconnu correctement
+        // Je récupère la connexion à la base de données
         $this->db = Database::getConnection(); 
     }
 
     public function findAll() {
+        // Je cherche tous les films du plus récent au plus vieux
         $query = "SELECT * FROM movies ORDER BY id DESC";
         $stmt = $this->db->prepare($query);
         $stmt->execute();
@@ -21,6 +21,7 @@ class MovieRepository {
     }
 
     public function create($data) {
+        // J'ajoute un nouveau film avec toutes ses infos
         $query = "INSERT INTO movies (title, description, duration, release_year, genre, director) 
                   VALUES (:title, :description, :duration, :release_year, :genre, :director)";
         $stmt = $this->db->prepare($query);
@@ -35,6 +36,7 @@ class MovieRepository {
     }
 
     public function hasScreenings($id) {
+        // Je regarde si le film a des séances de prévues
         $query = "SELECT COUNT(*) FROM screenings WHERE movie_id = :id";
         $stmt = $this->db->prepare($query);
         $stmt->execute([':id' => $id]);
@@ -42,6 +44,7 @@ class MovieRepository {
     }
 
     public function delete($id) {
+        // Je supprime le film via son id
         $query = "DELETE FROM movies WHERE id = :id";
         $stmt = $this->db->prepare($query);
         return $stmt->execute([':id' => $id]);
