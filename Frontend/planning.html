@@ -6,45 +6,77 @@
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gray-100 font-sans">
-    <nav class="bg-slate-800 p-4 shadow-md">
-        <div class="container mx-auto flex justify-between items-center">
-            <div class="text-white text-2xl font-bold flex items-center">
-                <span class="mr-4 text-red-500">My Cinema Admin</span>
-                <div class="space-x-4 text-sm font-normal">
-                    <a href="index.html" class="text-gray-300 hover:text-white transition">Accueil</a>
-                    <a href="films.html" class="text-gray-300 hover:text-white transition">Films</a>
-                    <a href="salles.html" class="text-gray-300 hover:text-white transition">Salles</a>
-                    <a href="planning.html" class="text-white border-b-2 border-red-500 pb-1">Planning</a>
-                </div>
-            </div>
-        </div>
-    </nav>
-
     <main class="container mx-auto px-4 py-12">
+        <section class="bg-white p-6 rounded-xl shadow-lg mb-12">
+            <h2 class="text-xl font-bold mb-4">Programmer une séance</h2>
+            <form id="screening-form" class="flex flex-wrap gap-4">
+                <select id="movie_id" class="border p-2 rounded flex-1" required>
+                    <option value="">Choisir un film</option>
+                </select>
+                <select id="room_id" class="border p-2 rounded flex-1" required>
+                    <option value="">Choisir une salle</option>
+                </select>
+                <input type="datetime-local" id="start_time" class="border p-2 rounded" required>
+                <button type="submit" class="bg-red-600 text-white px-6 py-2 rounded font-bold hover:bg-red-700">Ajouter au planning</button>
+            </form>
+        </section>
+
         <h1 class="text-3xl font-black text-slate-900 mb-8 border-b-4 border-red-600 inline-block">SÉANCES PRÉVUES</h1>
-        
-        <div id="screenings-list" class="space-y-4">
-            </div>
+        <div id="screenings-list" class="space-y-4"></div>
     </main>
 
     <script>
-        fetch('../backend/index.php?action=list_screenings')
-            .then(res => res.json())
-            .then(screenings => {
-                const list = document.getElementById('screenings-list');
-                list.innerHTML = screenings.map(s => `
-                    <div class="bg-white rounded-lg shadow p-6 flex justify-between items-center hover:bg-red-50 transition">
-                        <div class="flex items-center space-x-6">
-                            <div class="text-2xl font-mono font-bold text-red-600">${s.start_time.split(' ')[1].substring(0,5)}</div>
-                            <div>
-                                <div class="text-lg font-bold text-gray-800">${s.movie_title}</div>
-                                <div class="text-sm text-gray-500 italic">${s.room_name}</div>
+        const API_URL = '../backend/Database.php';
+
+        // Charger les options pour le formulaire
+        function loadOptions() {
+            fetch(`${API_URL}?action=list_movies`).then(r => r.json()).then(movies => {
+                document.getElementById('movie_id').innerHTML += movies.map(m => `<option value="${m.id}">${m.title}</option>`).join('');
+            });
+            fetch(`${API_URL}?action=list_rooms`).then(r => r.json()).then(rooms => {
+                document.getElementById('room_id').innerHTML += rooms.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+            });
+        }
+
+        function loadScreenings() {
+            fetch(`${API_URL}?action=list_screenings`)
+                .then(res => res.json())
+                .then(screenings => {
+                    const list = document.getElementById('screenings-list');
+                    list.innerHTML = screenings.map(s => `
+                        <div class="bg-white rounded-lg shadow p-6 flex justify-between items-center hover:bg-red-50 transition">
+                            <div class="flex items-center space-x-6">
+                                <div class="text-xl font-mono font-bold text-red-600">${s.start_time.replace('T', ' ')}</div>
+                                <div>
+                                    <div class="text-lg font-bold text-gray-800">${s.movie_title}</div>
+                                    <div class="text-sm text-gray-500 italic">${s.room_name}</div>
+                                </div>
                             </div>
                         </div>
-                        <button class="bg-slate-800 text-white px-4 py-2 rounded text-sm hover:bg-red-600 transition">Réserver</button>
-                    </div>
-                `).join('');
+                    `).join('');
+                });
+        }
+
+        document.getElementById('screening-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const data = {
+                movie_id: document.getElementById('movie_id').value,
+                room_id: document.getElementById('room_id').value,
+                start_time: document.getElementById('start_time').value
+            };
+
+            fetch(`${API_URL}?action=create_screening`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            }).then(() => {
+                loadScreenings();
+                e.target.reset();
             });
+        });
+
+        loadOptions();
+        loadScreenings();
     </script>
 </body>
 </html>

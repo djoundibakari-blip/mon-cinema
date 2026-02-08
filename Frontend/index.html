@@ -1,58 +1,52 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Cinema - Administration</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-gray-100 font-sans leading-normal tracking-normal">
-    <nav class="bg-slate-800 p-4 shadow-md">
-        <div class="container mx-auto flex justify-between items-center">
-            <div class="text-white text-2xl font-bold flex items-center">
-                <span class="mr-2 text-red-500"></span> My Cinema Admin
-                <a href="films.html" class="text-gray-300 hover:text-white transition">Films</a>
-                <a href="salles.html" class="text-gray-300 hover:text-white transition">Salles</a>
-                <a href="planning.html" class="text-gray-300 hover:text-white transition">Planning</a>
-            </div>
-        </div>
-    </nav>
-    <header class="bg-white border-b py-10 px-6">
-        <div class="container mx-auto text-center">
-            <h1 class="text-4xl font-extrabold text-slate-900 mb-2">MY CINEMA</h1>
-            <p class="text-gray-600 italic">Choisissez votre film</p>
-        </div>
-    </header>
-    <main class="container mx-auto px-4 py-12">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            
-            <div class="bg-white rounded-xl shadow-lg border-t-4 border-blue-600 p-8 transition-transform hover:scale-105">
-                <div class="text-blue-600 text-5xl mb-4"></div>
-                <h2 class="text-2xl font-bold text-gray-800 mb-4">Notre collection de Films</h2>
-                <p class="text-gray-600 mb-6 text-sm">Consultez la liste des films.</p>
-                <a href="films.html" class="block text-center bg-blue-600 text-white font-bold py-2 rounded-lg hover:bg-blue-700 transition">
-                    les films
-                </a>
-            </div>
-            <div class="bg-white rounded-xl shadow-lg border-t-4 border-green-600 p-8 transition-transform hover:scale-105">
-                <div class="text-green-600 text-5xl mb-4"></div>
-                <h2 class="text-2xl font-bold text-gray-800 mb-4">Nos salles (très propres)</h2>
-                <p class="text-gray-600 mb-6 text-sm">Retrouvez vos salles (IMAX, 3D).</p>
-                <a href="salles.html" class="block text-center bg-green-600 text-white font-bold py-2 rounded-lg hover:bg-green-700 transition">
-                     les salles
-                </a>
-            </div>
-            <div class="bg-white rounded-xl shadow-lg border-t-4 border-red-600 p-8 transition-transform hover:scale-105">
-                <div class="text-red-600 text-5xl mb-4"></div>
-                <h2 class="text-2xl font-bold text-gray-800 mb-4">Planning</h2>
-                <p class="text-gray-600 mb-6 text-sm">Choisissez une heure parfaite pour vos séances.</p>
-                <a href="planning.html" class="block text-center bg-red-600 text-white font-bold py-2 rounded-lg hover:bg-red-700 transition">
-                    le planning
-                </a>
-            </div>
-        </div>
-    </main>
-    <footer class="bg-gray-200 py-8 text-center text-gray-500 border-t mt-12">
-    </footer>
-</body>
-</html>
+<script>
+    const API_URL = '../backend/Database.php';
+
+    // 1. On lie le SQL aux SELECT pour choisir un film existant
+    function loadFormOptions() {
+        fetch(`${API_URL}?action=list_movies`)
+            .then(r => r.json())
+            .then(movies => {
+                const select = document.getElementById('movie_id');
+                movies.forEach(m => {
+                    select.innerHTML += `<option value="${m.id}">${m.title}</option>`;
+                });
+            });
+
+        fetch(`${API_URL}?action=list_rooms`)
+            .then(r => r.json())
+            .then(rooms => {
+                const select = document.getElementById('room_id');
+                rooms.forEach(r => {
+                    select.innerHTML += `<option value="${r.id}">${r.name} (${r.type})</option>`;
+                });
+            });
+    }
+
+    // 2. On envoie la séance vers le ScreeningRepository
+    document.getElementById('screening-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const data = {
+            movie_id: document.getElementById('movie_id').value,
+            room_id: document.getElementById('room_id').value,
+            start_time: document.getElementById('start_time').value
+        };
+
+        fetch(`${API_URL}?action=create_screening`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        })
+        .then(res => res.json())
+        .then(res => {
+            if(res.success) {
+                alert("Séance programmée !");
+                loadScreenings(); // Rafraîchit la liste SQL
+            } else {
+                alert("Erreur SQL : Vérifiez les IDs");
+            }
+        });
+    });
+
+    loadFormOptions();
+    loadScreenings();
+</script>
