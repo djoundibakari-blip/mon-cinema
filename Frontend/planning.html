@@ -1,50 +1,173 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <title>My Cinema - Planning</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Cinema — Planning</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body class="bg-gray-100 font-sans">
-    <nav class="bg-slate-800 p-4 shadow-md">
-        <div class="container mx-auto flex justify-between items-center">
-            <div class="text-white text-2xl font-bold flex items-center">
-                <span class="mr-4 text-red-500">My Cinema Admin</span>
-                <div class="space-x-4 text-sm font-normal">
-                    <a href="index.html" class="text-gray-300 hover:text-white transition">Accueil</a>
-                    <a href="films.html" class="text-gray-300 hover:text-white transition">Films</a>
-                    <a href="salles.html" class="text-gray-300 hover:text-white transition">Salles</a>
-                    <a href="planning.html" class="text-white border-b-2 border-red-500 pb-1">Planning</a>
-                </div>
-            </div>
-        </div>
-    </nav>
+<body>
 
-    <main class="container mx-auto px-4 py-12">
-        <h1 class="text-3xl font-black text-slate-900 mb-8 border-b-4 border-red-600 inline-block">SÉANCES PRÉVUES</h1>
-        
-        <div id="screenings-list" class="space-y-4">
-            </div>
+  <div class="mobile-topbar">
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    <span style="font-weight:700;color:var(--accent-color)">🎬 My Cinema</span>
+    <span></span>
+  </div>
+
+  <div class="overlay-bg" id="overlay-bg"></div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <span class="logo-icon">🎬</span>
+        <span class="logo-text">My Cinema</span>
+      </div>
+      <nav>
+        <a href="index.html" class="nav-link"><span class="nav-icon">🏠</span> Dashboard</a>
+        <a href="films.html" class="nav-link"><span class="nav-icon">🎥</span> Films</a>
+        <a href="salles.html" class="nav-link"><span class="nav-icon">🏛️</span> Salles</a>
+        <a href="planning.html" class="nav-link active"><span class="nav-icon">📅</span> Planning</a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <div class="topbar">
+        <h1 class="page-title">Planning des <span>Séances</span></h1>
+      </div>
+
+      <div class="form-card">
+        <h2>Planifier une Séance</h2>
+        <form id="screening-form" class="form-grid">
+          <select id="movie_id" class="form-select" required>
+            <option value="">— Sélectionner un film —</option>
+          </select>
+          <select id="room_id" class="form-select" required>
+            <option value="">— Choisir une salle —</option>
+          </select>
+          <input type="datetime-local" id="start_time" class="form-input full-width" required>
+          <button type="submit" class="btn-primary full-width">+ Ajouter la séance</button>
+        </form>
+      </div>
+
+      <h2 class="section-heading">
+        Séances planifiées
+        <span id="screenings-count" style="color:var(--text-muted);font-size:13px;font-weight:500"></span>
+      </h2>
+
+      <div id="conflict-banner" style="display:none;background:rgba(239,68,68,0.1);border:1px solid var(--danger);border-radius:var(--radius);padding:12px 18px;margin-bottom:18px;font-size:13px;color:#fca5a5">
+        ⚠️ <strong>Conflits détectés</strong> — Des séances se chevauchent dans la même salle.
+      </div>
+
+      <div class="screenings-list" id="screenings-list"></div>
     </main>
+  </div>
 
-    <script>
-        fetch('../backend/index.php?action=list_screenings')
-            .then(res => res.json())
-            .then(screenings => {
-                const list = document.getElementById('screenings-list');
-                list.innerHTML = screenings.map(s => `
-                    <div class="bg-white rounded-lg shadow p-6 flex justify-between items-center hover:bg-red-50 transition">
-                        <div class="flex items-center space-x-6">
-                            <div class="text-2xl font-mono font-bold text-red-600">${s.start_time.split(' ')[1].substring(0,5)}</div>
-                            <div>
-                                <div class="text-lg font-bold text-gray-800">${s.movie_title}</div>
-                                <div class="text-sm text-gray-500 italic">${s.room_name}</div>
-                            </div>
-                        </div>
-                        <button class="bg-slate-800 text-white px-4 py-2 rounded text-sm hover:bg-red-600 transition">Réserver</button>
+  <div class="toast-container" id="toast-container"></div>
+  <script src="front.js"></script>
+  <script>
+    const API_URL = 'http://localhost:8080';
+
+    async function loadSelects() {
+      const [mr, rr] = await Promise.all([
+        fetch(`${API_URL}?action=list_movies`),
+        fetch(`${API_URL}?action=list_rooms`)
+      ]);
+      const [movies, rooms] = await Promise.all([mr.json(), rr.json()]);
+
+      const ms = document.getElementById('movie_id');
+      ms.innerHTML = '<option value="">— Sélectionner un film —</option>'
+        + movies.map(m => `<option value="${m.id}">${escHtml(m.title)} (${m.duration} min)</option>`).join('');
+
+      const rs = document.getElementById('room_id');
+      rs.innerHTML = '<option value="">— Choisir une salle —</option>'
+        + rooms.filter(r => parseInt(r.active) === 1)
+               .map(r => `<option value="${r.id}">${escHtml(r.name)} — ${r.type} (${r.capacity} places)</option>`)
+               .join('');
+    }
+
+    function detectConflicts(screenings) {
+      const conflictIds = new Set();
+      const byRoom = {};
+      screenings.forEach(s => {
+        (byRoom[s.room_id] = byRoom[s.room_id] || []).push(s);
+      });
+      Object.values(byRoom).forEach(list => {
+        list.sort((a, b) => new Date(a.start_time) - new Date(b.start_time));
+        for (let i = 0; i < list.length - 1; i++) {
+          const gap = (new Date(list[i + 1].start_time) - new Date(list[i].start_time)) / 3600000;
+          if (gap < 3) { conflictIds.add(list[i].id); conflictIds.add(list[i + 1].id); }
+        }
+      });
+      return conflictIds;
+    }
+
+    function loadScreenings() {
+      fetch(`${API_URL}?action=list_screenings`)
+        .then(r => r.json())
+        .then(screenings => {
+          document.getElementById('screenings-count').textContent = `(${screenings.length})`;
+          const list = document.getElementById('screenings-list');
+
+          if (!screenings.length) {
+            list.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><p>Aucune séance planifiée.</p></div>';
+            document.getElementById('conflict-banner').style.display = 'none';
+            return;
+          }
+
+          const conflicts = detectConflicts(screenings);
+          document.getElementById('conflict-banner').style.display = conflicts.size ? 'block' : 'none';
+
+          list.innerHTML = screenings.map(s => {
+            const dt      = new Date(s.start_time);
+            const time    = dt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+            const date    = dt.toLocaleDateString('fr-FR', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+            const isConf  = conflicts.has(s.id);
+            return `
+              <div class="screening-card ${isConf ? 'conflict' : ''}">
+                <div class="screening-left">
+                  <div class="screening-time">${time}</div>
+                  <div>
+                    <div class="screening-movie">
+                      ${escHtml(s.movie_title)}
+                      ${isConf ? '<span class="conflict-badge">⚠ Conflit</span>' : ''}
                     </div>
-                `).join('');
-            });
-    </script>
+                    <div class="screening-meta">${escHtml(s.room_name)}</div>
+                  </div>
+                </div>
+                <div class="screening-date">${date}</div>
+              </div>`;
+          }).join('');
+        })
+        .catch(() => showToast('Erreur de chargement du planning', 'error'));
+    }
+
+    document.getElementById('screening-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const data = {
+        movie_id:   parseInt(document.getElementById('movie_id').value),
+        room_id:    parseInt(document.getElementById('room_id').value),
+        start_time: document.getElementById('start_time').value.replace('T', ' ') + ':00',
+      };
+      fetch(`${API_URL}?action=create_screening`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      })
+      .then(r => r.json())
+      .then(res => {
+        if (res.error) showToast(res.error, 'error');
+        else { showToast('Séance planifiée ! 📅'); e.target.reset(); loadScreenings(); }
+      });
+    });
+
+    function escHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    loadSelects();
+    loadScreenings();
+  </script>
 </body>
 </html>

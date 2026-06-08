@@ -1,58 +1,125 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Cinema - Administration</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Cinema — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body class="bg-gray-100 font-sans leading-normal tracking-normal">
-    <nav class="bg-slate-800 p-4 shadow-md">
-        <div class="container mx-auto flex justify-between items-center">
-            <div class="text-white text-2xl font-bold flex items-center">
-                <span class="mr-2 text-red-500"></span> My Cinema Admin
-                <a href="films.html" class="text-gray-300 hover:text-white transition">Films</a>
-                <a href="salles.html" class="text-gray-300 hover:text-white transition">Salles</a>
-                <a href="planning.html" class="text-gray-300 hover:text-white transition">Planning</a>
-            </div>
-        </div>
-    </nav>
-    <header class="bg-white border-b py-10 px-6">
-        <div class="container mx-auto text-center">
-            <h1 class="text-4xl font-extrabold text-slate-900 mb-2">MY CINEMA</h1>
-            <p class="text-gray-600 italic">Choisissez votre film</p>
-        </div>
-    </header>
-    <main class="container mx-auto px-4 py-12">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            
-            <div class="bg-white rounded-xl shadow-lg border-t-4 border-blue-600 p-8 transition-transform hover:scale-105">
-                <div class="text-blue-600 text-5xl mb-4"></div>
-                <h2 class="text-2xl font-bold text-gray-800 mb-4">Notre collection de Films</h2>
-                <p class="text-gray-600 mb-6 text-sm">Consultez la liste des films.</p>
-                <a href="films.html" class="block text-center bg-blue-600 text-white font-bold py-2 rounded-lg hover:bg-blue-700 transition">
-                    les films
-                </a>
-            </div>
-            <div class="bg-white rounded-xl shadow-lg border-t-4 border-green-600 p-8 transition-transform hover:scale-105">
-                <div class="text-green-600 text-5xl mb-4"></div>
-                <h2 class="text-2xl font-bold text-gray-800 mb-4">Nos salles (très propres)</h2>
-                <p class="text-gray-600 mb-6 text-sm">Retrouvez vos salles (IMAX, 3D).</p>
-                <a href="salles.html" class="block text-center bg-green-600 text-white font-bold py-2 rounded-lg hover:bg-green-700 transition">
-                     les salles
-                </a>
-            </div>
-            <div class="bg-white rounded-xl shadow-lg border-t-4 border-red-600 p-8 transition-transform hover:scale-105">
-                <div class="text-red-600 text-5xl mb-4"></div>
-                <h2 class="text-2xl font-bold text-gray-800 mb-4">Planning</h2>
-                <p class="text-gray-600 mb-6 text-sm">Choisissez une heure parfaite pour vos séances.</p>
-                <a href="planning.html" class="block text-center bg-red-600 text-white font-bold py-2 rounded-lg hover:bg-red-700 transition">
-                    le planning
-                </a>
-            </div>
-        </div>
+<body>
+
+  <div class="mobile-topbar">
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    <span style="font-weight:700;color:var(--accent-color)">🎬 My Cinema</span>
+    <span></span>
+  </div>
+
+  <div class="overlay-bg" id="overlay-bg"></div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <span class="logo-icon">🎬</span>
+        <span class="logo-text">My Cinema</span>
+      </div>
+      <nav>
+        <a href="index.html" class="nav-link active"><span class="nav-icon">🏠</span> Dashboard</a>
+        <a href="films.html" class="nav-link"><span class="nav-icon">🎥</span> Films</a>
+        <a href="salles.html" class="nav-link"><span class="nav-icon">🏛️</span> Salles</a>
+        <a href="planning.html" class="nav-link"><span class="nav-icon">📅</span> Planning</a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <div class="topbar">
+        <h1 class="page-title">Tableau de <span>Bord</span></h1>
+      </div>
+
+      <div class="dashboard-grid">
+        <a href="films.html" class="stat-card">
+          <div class="stat-icon">🎥</div>
+          <div class="stat-label">Films</div>
+          <div class="stat-value" id="stat-movies">—</div>
+          <div class="stat-desc">dans le catalogue</div>
+          <div style="margin-top:18px">
+            <span class="btn-primary" style="font-size:12px;padding:8px 18px">Gérer les films →</span>
+          </div>
+        </a>
+        <a href="salles.html" class="stat-card">
+          <div class="stat-icon">🏛️</div>
+          <div class="stat-label">Salles</div>
+          <div class="stat-value" id="stat-rooms">—</div>
+          <div class="stat-desc">salles configurées</div>
+          <div style="margin-top:18px">
+            <span class="btn-primary" style="font-size:12px;padding:8px 18px">Gérer les salles →</span>
+          </div>
+        </a>
+        <a href="planning.html" class="stat-card">
+          <div class="stat-icon">📅</div>
+          <div class="stat-label">Séances</div>
+          <div class="stat-value" id="stat-screenings">—</div>
+          <div class="stat-desc">séances planifiées</div>
+          <div style="margin-top:18px">
+            <span class="btn-primary" style="font-size:12px;padding:8px 18px">Voir le planning →</span>
+          </div>
+        </a>
+      </div>
+
+      <h2 class="section-heading">Dernières Séances</h2>
+      <div class="screenings-list" id="last-screenings">
+        <div class="empty-state"><div class="empty-icon">⏳</div><p>Chargement...</p></div>
+      </div>
     </main>
-    <footer class="bg-gray-200 py-8 text-center text-gray-500 border-t mt-12">
-    </footer>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+  <script src="front.js"></script>
+  <script>
+    const API_URL = 'http://localhost:8080';
+
+    async function loadDashboard() {
+      try {
+        const [mr, rr, sr] = await Promise.all([
+          fetch(`${API_URL}?action=list_movies`),
+          fetch(`${API_URL}?action=list_rooms`),
+          fetch(`${API_URL}?action=list_screenings`)
+        ]);
+        const [movies, rooms, screenings] = await Promise.all([mr.json(), rr.json(), sr.json()]);
+
+        document.getElementById('stat-movies').textContent = movies.length;
+        document.getElementById('stat-rooms').textContent = rooms.length;
+        document.getElementById('stat-screenings').textContent = screenings.length;
+
+        const container = document.getElementById('last-screenings');
+        if (!screenings.length) {
+          container.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><p>Aucune séance planifiée.</p></div>';
+          return;
+        }
+        const last = screenings.slice(-5).reverse();
+        container.innerHTML = last.map(s => {
+          const dt = new Date(s.start_time);
+          const time = dt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+          const date = dt.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
+          return `
+            <div class="screening-card">
+              <div class="screening-left">
+                <div class="screening-time">${time}</div>
+                <div>
+                  <div class="screening-movie">${s.movie_title}</div>
+                  <div class="screening-meta">${s.room_name}</div>
+                </div>
+              </div>
+              <div class="screening-date">${date}</div>
+            </div>`;
+        }).join('');
+      } catch {
+        showToast('Erreur de chargement', 'error');
+      }
+    }
+
+    loadDashboard();
+  </script>
 </body>
 </html>

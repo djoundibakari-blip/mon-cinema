@@ -1,42 +1,48 @@
-const API_URL = '../backend/Database.php';
+const API_URL = 'http://localhost:8080';
 
-async function chargerLesChoixSQL() {
-    try {
-        // 1. Charger les FILMS
-        const resMovies = await fetch(`${API_URL}?action=list_movies`);
-        const movies = await resMovies.json();
-        
-        const movieSelect = document.getElementById('movie_id');
-        if (movieSelect) {
-            // On initialise avec une option vide par défaut
-            movieSelect.innerHTML = '<option value="">-- Sélectionner un film --</option>';
-            // On ajoute chaque film de la base de données
-            movies.forEach(movie => {
-                const option = document.createElement('option');
-                option.value = movie.id; // L'ID SQL
-                option.textContent = movie.title; // Le titre visible
-                movieSelect.appendChild(option);
-            });
-        }
+function showToast(message, type = 'success') {
+  const container = document.getElementById('toast-container');
+  if (!container) return;
 
-        // 2. Charger les SALLES
-        const resRooms = await fetch(`${API_URL}?action=list_rooms`);
-        const rooms = await resRooms.json();
-        
-        const roomSelect = document.getElementById('room_id');
-        if (roomSelect) {
-            roomSelect.innerHTML = '<option value="">-- Choisir une salle --</option>';
-            rooms.forEach(room => {
-                const option = document.createElement('option');
-                option.value = room.id;
-                option.textContent = `${room.name} (${room.type})`;
-                roomSelect.appendChild(option);
-            });
-        }
-    } catch (error) {
-        console.error("Erreur lors du chargement des données SQL :", error);
-    }
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+
+  const icons = { success: '✓', error: '✕', info: 'ℹ' };
+  toast.innerHTML = `<span style="font-size:15px;font-weight:700">${icons[type] || '✓'}</span> ${message}`;
+
+  container.appendChild(toast);
+
+  setTimeout(() => {
+    toast.classList.add('hide');
+    setTimeout(() => toast.remove(), 320);
+  }, 3200);
 }
 
-// Crucial : On attend que le DOM soit prêt
-document.addEventListener('DOMContentLoaded', chargerLesChoixSQL);
+function initSidebar() {
+  const sidebar   = document.getElementById('sidebar');
+  const hamburger = document.getElementById('hamburger');
+  const overlay   = document.getElementById('overlay-bg');
+  if (!sidebar || !hamburger) return;
+
+  hamburger.addEventListener('click', () => {
+    sidebar.classList.toggle('open');
+    overlay.classList.toggle('show');
+  });
+
+  overlay.addEventListener('click', () => {
+    sidebar.classList.remove('open');
+    overlay.classList.remove('show');
+  });
+}
+
+function setActiveNav() {
+  const current = window.location.pathname.split('/').pop() || 'index.html';
+  document.querySelectorAll('.nav-link').forEach(link => {
+    link.classList.toggle('active', link.getAttribute('href') === current);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initSidebar();
+  setActiveNav();
+});

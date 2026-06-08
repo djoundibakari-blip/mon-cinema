@@ -1,35 +1,44 @@
 <?php
-// backend/controllers/ScreeningController.php
-
 require_once __DIR__ . '/../repositories/ScreeningRepository.php';
 
 class ScreeningController {
     private $screeningRepo;
 
     public function __construct() {
-        // Pour gérer le planning
-        $this->screeningRepo = new \Backend\Repositories\ScreeningRepository();
+        $this->screeningRepo = new Repositories\ScreeningRepository();
     }
 
     public function listScreenings() {
-        // Voir toutes les séances
         $screenings = $this->screeningRepo->findAll();
-        header('Content-Type: application/json');
         echo json_encode($screenings);
     }
 
     public function createScreening() {
-        // Récupère les infos et crée la séance
         $data = json_decode(file_get_contents("php://input"), true);
-        
-        // Petite sécurité : je vérifie que j'ai tout reçu
-        if (!isset($data['movie_id']) || !isset($data['room_id'])) {
+
+        if (empty($data['movie_id']) || empty($data['room_id']) || empty($data['start_time'])) {
             http_response_code(400);
-            echo json_encode(["error" => "Il manque des infos"]);
+            echo json_encode(["error" => "Film, salle et horaire sont obligatoires"]);
+            return;
+        }
+
+        if ($this->screeningRepo->hasConflict((int)$data['movie_id'], (int)$data['room_id'], $data['start_time'])) {
+            http_response_code(409);
+            echo json_encode(["error" => "Conflit d'horaires : une autre séance occupe déjà cette salle sur ce créneau"]);
             return;
         }
 
         $success = $this->screeningRepo->create($data);
+        echo json_encode(["success" => $success]);
+    }
+
+    public function deleteScreening($id) {
+        if (!$id) {
+            http_response_code(400);
+            echo json_encode(["error" => "ID manquant"]);
+            return;
+        }
+        $success = $this->screeningRepo->delete($id);
         echo json_encode(["success" => $success]);
     }
 }

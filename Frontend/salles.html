@@ -1,75 +1,134 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <title>My Cinema - Gestion des Salles</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Cinema — Salles</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body class="bg-gray-100 font-sans">
-    <main class="container mx-auto px-4 py-12">
-        <section class="bg-white p-8 rounded-xl shadow-lg mb-12 border-t-4 border-green-600">
-            <h2 class="text-2xl font-bold mb-6 text-slate-800">Ajouter une Salle</h2>
-            <form id="room-form" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <input type="text" id="name" placeholder="Nom (ex: Salle IMAX)" class="border p-2 rounded" required>
-                <input type="number" id="capacity" placeholder="Capacité" class="border p-2 rounded" required>
-                <select id="type" class="border p-2 rounded" required>
-                    <option value="Standard">Standard</option>
-                    <option value="IMAX">IMAX</option>
-                    <option value="3D">3D</option>
-                    <option value="4DX">4DX</option>
-                </select>
-                <button type="submit" class="bg-green-600 text-white font-bold py-2 rounded-lg hover:bg-green-700 transition md:col-span-3">Créer la salle</button>
-            </form>
-        </section>
+<body>
 
-        <div id="rooms-list" class="grid grid-cols-1 md:grid-cols-2 gap-8">
-            </div>
+  <div class="mobile-topbar">
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    <span style="font-weight:700;color:var(--accent-color)">🎬 My Cinema</span>
+    <span></span>
+  </div>
+
+  <div class="overlay-bg" id="overlay-bg"></div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <span class="logo-icon">🎬</span>
+        <span class="logo-text">My Cinema</span>
+      </div>
+      <nav>
+        <a href="index.html" class="nav-link"><span class="nav-icon">🏠</span> Dashboard</a>
+        <a href="films.html" class="nav-link"><span class="nav-icon">🎥</span> Films</a>
+        <a href="salles.html" class="nav-link active"><span class="nav-icon">🏛️</span> Salles</a>
+        <a href="planning.html" class="nav-link"><span class="nav-icon">📅</span> Planning</a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <div class="topbar">
+        <h1 class="page-title">Gestion des <span>Salles</span></h1>
+      </div>
+
+      <div class="form-card">
+        <h2>Ajouter une Salle</h2>
+        <form id="room-form" class="form-grid">
+          <input type="text"   id="name"     class="form-input" placeholder="Nom de la salle *" required>
+          <input type="number" id="capacity" class="form-input" placeholder="Capacité (places) *" required min="1">
+          <select id="type" class="form-select">
+            <option value="Standard">Standard</option>
+            <option value="IMAX">IMAX</option>
+            <option value="3D">3D</option>
+            <option value="4DX">4DX</option>
+          </select>
+          <button type="submit" class="btn-primary">+ Créer la salle</button>
+        </form>
+      </div>
+
+      <h2 class="section-heading">Salles disponibles <span id="rooms-count" style="color:var(--text-muted);font-size:13px;font-weight:500"></span></h2>
+      <div class="rooms-grid" id="rooms-list"></div>
     </main>
+  </div>
 
-    <script>
-        const API_URL = '../backend/Database.php';
+  <div class="toast-container" id="toast-container"></div>
+  <script src="front.js"></script>
+  <script>
+    const API_URL = 'http://localhost:8080';
 
-        function loadRooms() {
-            fetch(`${API_URL}?action=list_rooms`)
-                .then(res => res.json())
-                .then(rooms => {
-                    const list = document.getElementById('rooms-list');
-                    list.innerHTML = rooms.map(r => `
-                        <div class="bg-white rounded-xl shadow-lg border-l-8 border-green-600 p-6 flex justify-between items-center">
-                            <div>
-                                <h2 class="text-2xl font-bold text-gray-800">${r.name}</h2>
-                                <span class="inline-block bg-green-100 text-green-800 text-xs px-2 py-1 rounded mt-2">${r.type}</span>
-                            </div>
-                            <div class="text-right">
-                                <div class="text-3xl font-black text-gray-300">${r.capacity}</div>
-                                <div class="text-xs uppercase text-gray-400 font-bold tracking-widest">Sièges</div>
-                            </div>
-                        </div>
-                    `).join('');
-                });
-        }
+    const TYPE_ICON = { 'IMAX':'✨', '3D':'👓', '4DX':'💺', 'Standard':'🪑' };
+    const MAX_CAPACITY = 500;
 
-        document.getElementById('room-form').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const data = {
-                name: document.getElementById('name').value,
-                capacity: document.getElementById('capacity').value,
-                type: document.getElementById('type').value
-            };
+    function loadRooms() {
+      fetch(`${API_URL}?action=list_rooms`)
+        .then(r => r.json())
+        .then(rooms => {
+          document.getElementById('rooms-count').textContent = `(${rooms.length})`;
+          const list = document.getElementById('rooms-list');
 
-            fetch(`${API_URL}?action=create_room`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(data)
-            })
-            .then(res => res.json())
-            .then(() => {
-                loadRooms();
-                e.target.reset();
-            });
-        });
+          if (!rooms.length) {
+            list.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🏛️</div><p>Aucune salle configurée.</p></div>';
+            return;
+          }
 
-        loadRooms();
-    </script>
+          list.innerHTML = rooms.map(r => {
+            const pct = Math.min(Math.round((r.capacity / MAX_CAPACITY) * 100), 100);
+            const icon = TYPE_ICON[r.type] || '🪑';
+            const isActive = r.active == 1;
+            return `
+              <div class="room-card">
+                <div class="room-card-header">
+                  <div>
+                    <div class="room-card-title">${icon} ${escHtml(r.name)}</div>
+                    <div class="room-card-type">${r.type}</div>
+                  </div>
+                  <span class="${isActive ? 'badge-active' : 'badge-inactive'}">${isActive ? 'Active' : 'Inactive'}</span>
+                </div>
+                <div class="capacity-bar">
+                  <div class="capacity-label">
+                    <span>Capacité</span>
+                    <span style="color:var(--accent-color);font-weight:600">${r.capacity} places</span>
+                  </div>
+                  <div class="capacity-track">
+                    <div class="capacity-fill" style="width:${pct}%"></div>
+                  </div>
+                </div>
+              </div>`;
+          }).join('');
+        })
+        .catch(() => showToast('Erreur de chargement des salles', 'error'));
+    }
+
+    document.getElementById('room-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const data = {
+        name:     document.getElementById('name').value.trim(),
+        capacity: parseInt(document.getElementById('capacity').value),
+        type:     document.getElementById('type').value,
+      };
+      fetch(`${API_URL}?action=create_room`, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(data)
+      })
+      .then(r => r.json())
+      .then(res => {
+        if (res.error) showToast(res.error, 'error');
+        else { showToast('Salle créée ! 🏛️'); e.target.reset(); loadRooms(); }
+      });
+    });
+
+    function escHtml(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    loadRooms();
+  </script>
 </body>
 </html>

@@ -1,0 +1,191 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg:       #0a0a0b;
+  --surface:  #111215;
+  --card:     #141518;
+  --card-h:   #18191e;
+  --border:   #1e2130;
+  --border-h: #2a2f42;
+  --accent:   #ffcd00;
+  --accent2:  #e6b800;
+  --text:     #e8eaf0;
+  --text-2:   #9ba3b5;
+  --muted:    #6b7280;
+  --danger:   #ef4444;
+  --success:  #22c55e;
+  --radius:   10px;
+  --ease:     cubic-bezier(.4,0,.2,1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Poppins', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root { min-height: 100vh; }
+
+a { text-decoration: none; color: inherit; }
+button { font-family: 'Poppins', sans-serif; cursor: pointer; border: none; }
+input, select, textarea { font-family: 'Poppins', sans-serif; }
+
+/* ─── Scrollbar ─────────────────────────────────────── */
+::-webkit-scrollbar        { width: 5px; }
+::-webkit-scrollbar-track  { background: var(--bg); }
+::-webkit-scrollbar-thumb  { background: var(--border-h); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+/* ─── Page fade-in ──────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.page-enter {
+  animation: fadeUp .35s var(--ease) both;
+}
+
+/* ─── Skeleton loader ───────────────────────────────── */
+@keyframes shimmer {
+  from { background-position: -600px 0; }
+  to   { background-position: 600px 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--card) 25%, var(--card-h) 50%, var(--card) 75%);
+  background-size: 600px 100%;
+  animation: shimmer 1.4s infinite linear;
+  border-radius: var(--radius);
+}
+
+/* ─── Navbar ────────────────────────────────────────── */
+.nav-link {
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-2);
+  position: relative;
+  transition: color .2s var(--ease);
+  white-space: nowrap;
+}
+.nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: -1px; left: 50%; right: 50%;
+  height: 2px;
+  background: var(--accent);
+  transition: left .2s var(--ease), right .2s var(--ease);
+  border-radius: 2px 2px 0 0;
+}
+.nav-link:hover { color: #fff; }
+.nav-link.active { color: #fff; }
+.nav-link.active::after { left: 14px; right: 14px; }
+
+/* ─── MovieCard ─────────────────────────────────────── */
+.mc { border-radius: var(--radius); overflow: hidden; cursor: pointer; }
+.mc:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(0,0,0,.75); }
+.mc, .mc .mc-img { transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
+.mc:hover .mc-img { transform: scale(1.06); }
+
+.mc-overlay {
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,.55);
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  opacity: 0; pointer-events: none;
+  transition: opacity .25s var(--ease);
+}
+.mc:hover .mc-overlay { opacity: 1; pointer-events: all; }
+
+/* ─── Cards ─────────────────────────────────────────── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: transform .3s var(--ease), border-color .3s var(--ease), box-shadow .3s var(--ease);
+}
+.card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255,205,0,.3);
+  box-shadow: 0 12px 36px rgba(0,0,0,.5);
+}
+
+/* ─── Section title ─────────────────────────────────── */
+.sec-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text-2);
+  margin-bottom: 20px;
+}
+.sec-title::before {
+  content: '';
+  display: block;
+  width: 3px;
+  height: 18px;
+  background: var(--accent);
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* ─── Stat card ─────────────────────────────────────── */
+.stat-card {
+  display: block;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  transition: transform .3s var(--ease), border-color .3s var(--ease), box-shadow .3s var(--ease);
+  text-decoration: none;
+  overflow: hidden;
+  position: relative;
+}
+.stat-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,205,0,.04) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity .3s;
+}
+.stat-card:hover { transform: translateY(-4px); border-color: rgba(255,205,0,.35); box-shadow: 0 14px 40px rgba(0,0,0,.5); }
+.stat-card:hover::before { opacity: 1; }
+
+/* ─── Form field ────────────────────────────────────── */
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field-label { font-size: 11px; font-weight: 600; letter-spacing: .8px; text-transform: uppercase; color: var(--text-2); }
+
+/* ─── Wide banner card ──────────────────────────────── */
+.wc { transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
+.wc:hover { transform: translateY(-5px); box-shadow: 0 18px 50px rgba(0,0,0,.7); }
+
+/* ─── Screening row ─────────────────────────────────── */
+.sr:hover { border-color: rgba(255,205,0,.3) !important; }
+
+/* ─── Toast animation ───────────────────────────────── */
+@keyframes tIn  { from { transform: translateX(110%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes tOut { from { opacity: 1; } to { opacity: 0; transform: translateX(50%); } }
+
+/* ─── Responsive grid helpers ───────────────────────── */
+@media (max-width: 1100px) { .g5 { grid-template-columns: repeat(4,1fr) !important; } }
+@media (max-width: 860px)  { .g5 { grid-template-columns: repeat(3,1fr) !important; } }
+@media (max-width: 640px)  {
+  .g5  { grid-template-columns: repeat(2,1fr) !important; }
+  .g2r { grid-template-columns: 1fr !important; }
+  .sg  { grid-template-columns: 1fr !important; }
+  .fg  { grid-template-columns: repeat(2,1fr) !important; }
+  .rg  { grid-template-columns: 1fr !important; }
+  .desk-nav, .search-box { display: none !important; }
+  .ham { display: flex !important; }
+}
+@media (max-width: 1024px) { .fg { grid-template-columns: repeat(3,1fr) !important; } }
