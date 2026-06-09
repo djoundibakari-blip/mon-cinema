@@ -1,6 +1,7 @@
 <?php
 namespace Repositories;
 
+use __PHP_Incomplete_Class;
 use Config\Database;
 use PDO;
 
