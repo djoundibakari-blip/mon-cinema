@@ -1,8 +1,13 @@
 const BASE = '/api';
 
 async function req(action, opts = {}) {
-  const res = await fetch(`${BASE}?action=${action}`, opts);
-  return res.json();
+  try {
+    const res = await fetch(`${BASE}?action=${action}`, opts);
+    if (!res.ok) return [];
+    return res.json();
+  } catch {
+    return [];
+  }
 }
 
 export const api = {
