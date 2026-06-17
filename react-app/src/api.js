@@ -1,4 +1,4 @@
-const BASE = '/api';
+const BASE = import.meta.env.VITE_API_URL ?? '/api';
 
 const DEMO_MOVIES = [
   { id:1,  title:'Inception',       description:"Dom Cobb est un voleur d'élite spécialisé dans l'infiltration des rêves pour subtiliser des secrets.", duration:148, release_year:2010, genre:'Sci-Fi',     director:'Christopher Nolan', image_url:'/posters/inception.jpg' },

@@ -1,0 +1,6 @@
+{
+  "name": "my-cinema/backend",
+  "require": {
+    "php": ">=8.1"
+  }
+}

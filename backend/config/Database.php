@@ -5,11 +5,11 @@ use PDO;
 
 class Database {
     public static function getConnection(): PDO {
-        $host = "127.0.0.1";
-        $port = "3307";
-        $db_name = "my_cinema";
-        $username = "root";
-        $password = "cinema123";
+        $host     = getenv('DB_HOST')     ?: '127.0.0.1';
+        $port     = getenv('DB_PORT')     ?: '3307';
+        $db_name  = getenv('DB_NAME')     ?: 'my_cinema';
+        $username = getenv('DB_USER')     ?: 'root';
+        $password = getenv('DB_PASSWORD') ?: 'cinema123';
 
         try {
             $conn = new PDO("mysql:host=$host;port=$port;dbname=$db_name;charset=utf8", $username, $password);
