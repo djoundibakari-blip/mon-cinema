@@ -19,10 +19,10 @@ export default function Hero({movie}){
   return(
     <div style={{position:'relative',minHeight:580,overflow:'hidden',background:`linear-gradient(135deg,${c1} 0%,${c2} 50%,${c3} 100%)`,display:'flex',alignItems:'center'}}>
       {hasImg&&(
-        <div style={{position:'absolute',right:0,top:0,bottom:0,width:'42%',overflow:'hidden',zIndex:1}}>
+        <div style={{position:'absolute',inset:0,overflow:'hidden',zIndex:1}}>
           <img src={movie.image_url} alt={movie.title} onError={()=>setImgErr(true)}
-            style={{width:'100%',height:'100%',objectFit:'cover',objectPosition:'center top',filter:'brightness(.65) saturate(.9)'}}/>
-          <div style={{position:'absolute',inset:0,background:'linear-gradient(to right,rgba(5,5,15,1) 0%,rgba(5,5,15,.5) 35%,transparent 100%)'}}/>
+            style={{width:'100%',height:'100%',objectFit:'cover',objectPosition:'center top',filter:'brightness(.55) saturate(.85)'}}/>
+          <div style={{position:'absolute',inset:0,background:'linear-gradient(to right,rgba(5,5,15,.95) 0%,rgba(5,5,15,.6) 50%,rgba(5,5,15,.2) 100%)'}}/>
         </div>
       )}
       {!hasImg&&(
