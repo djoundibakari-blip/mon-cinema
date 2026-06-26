@@ -44,7 +44,7 @@ export default function MovieCard({movie,onDelete,size}){
           </div>
         )}
         <div className="mc-overlay">
-          <button style={{background:'var(--accent)',color:'#000',borderRadius:50,padding:'9px 22px',fontWeight:700,fontSize:12}}>Voir</button>
+          <button style={{background:'var(--accent)',color:'#fff',borderRadius:50,padding:'9px 22px',fontWeight:700,fontSize:12}}>Voir</button>
           {onDelete&&<button onClick={del} style={{background:'rgba(239,68,68,.9)',color:'#fff',borderRadius:50,padding:'9px 16px',fontWeight:700,fontSize:12}}>Retirer</button>}
         </div>
       </div>

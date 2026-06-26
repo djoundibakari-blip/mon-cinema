@@ -1,21 +1,29 @@
-import{useEffect,useState}from'react';
+import{useEffect,useState,useRef}from'react';
 import{Link}from'react-router-dom';
 import{api}from'../api';
 import Hero from'../components/Hero';
 import MovieCard from'../components/MovieCard';
 
-const GBG={
-  'Sci-Fi':'linear-gradient(160deg,#05050f,#12006a)',
-  'Thriller':'linear-gradient(160deg,#0a0000,#5a0000)',
-  'Action':'linear-gradient(160deg,#0a0200,#7a1800)',
-  'Crime':'linear-gradient(160deg,#060010,#420060)',
-  'Western':'linear-gradient(160deg,#080400,#5c2800)',
-  'Animation':'linear-gradient(160deg,#000c14,#004a68)',
-  'Drama':'linear-gradient(160deg,#000a0a,#004050)',
-};
-
-function SecTitle({children}){
-  return<div className="sec-title">{children}</div>;
+function ScrollSection({title,seeAllTo,children}){
+  const ref=useRef(null);
+  const scroll=dir=>ref.current?.scrollBy({left:dir*620,behavior:'smooth'});
+  return(
+    <section style={{marginBottom:52}}>
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:20}}>
+        <h2 className="sec-title">{title}</h2>
+        <div style={{display:'flex',alignItems:'center',gap:12}}>
+          {seeAllTo&&<Link to={seeAllTo} style={{fontSize:13,color:'var(--accent)',fontWeight:600,whiteSpace:'nowrap'}}>Voir tout →</Link>}
+          <div style={{display:'flex',gap:6}}>
+            <button onClick={()=>scroll(-1)} className="arr-btn">‹</button>
+            <button onClick={()=>scroll(1)} className="arr-btn">›</button>
+          </div>
+        </div>
+      </div>
+      <div ref={ref} className="scroll-row">
+        {children}
+      </div>
+    </section>
+  );
 }
 
 function StatCard({label,value,desc,to}){
@@ -29,29 +37,6 @@ function StatCard({label,value,desc,to}){
         <svg width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
       </div>
     </Link>
-  );
-}
-
-function WideCard({movie}){
-  if(!movie)return null;
-  const[imgErr,setImgErr]=useState(false);
-  const bg=GBG[movie.genre]||'linear-gradient(160deg,#0a0a0b,#1a1d27)';
-  const hasImg=movie.image_url&&!imgErr;
-  return(
-    <div className="wc" style={{borderRadius:10,overflow:'hidden',background:bg,position:'relative',height:230,display:'flex',alignItems:'flex-end',cursor:'pointer'}}>
-      {hasImg&&(
-        <img src={movie.image_url} alt={movie.title} onError={()=>setImgErr(true)}
-          style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover',objectPosition:'center 25%',filter:'brightness(.5)'}}/>
-      )}
-      <div style={{position:'absolute',inset:0,background:'linear-gradient(to top,rgba(0,0,0,.9) 0%,rgba(0,0,0,.2) 55%,transparent 100%)'}}/>
-      <div style={{position:'relative',zIndex:2,padding:'0 24px 24px'}}>
-        {movie.genre&&<div style={{fontSize:10,fontWeight:700,letterSpacing:2,textTransform:'uppercase',color:'var(--accent)',marginBottom:6}}>{movie.genre}</div>}
-        <div style={{fontWeight:800,fontSize:19,letterSpacing:'-0.5px',lineHeight:1.2,textShadow:'0 2px 12px rgba(0,0,0,.8)'}}>{movie.title}</div>
-        <div style={{fontSize:12,color:'rgba(255,255,255,.5)',marginTop:5}}>
-          {[movie.release_year,movie.duration&&`${movie.duration} min`].filter(Boolean).join(' · ')}
-        </div>
-      </div>
-    </div>
   );
 }
 
@@ -83,56 +68,52 @@ export default function Home(){
     api.getScreenings().then(setScreenings);
   },[]);
 
-  const trending=movies.slice(0,5);
-  const latest=movies.slice(5,10);
-  const banners=movies.slice(8,10);
+  const trending=movies.slice(0,8);
+  const latest=[...movies].reverse().slice(0,8);
 
   return(
     <div style={{background:'var(--bg)',minHeight:'100vh'}} className="page-enter">
       <Hero movie={movies[0]||null}/>
-      <div style={{maxWidth:1280,margin:'0 auto',padding:'48px 28px 72px'}}>
 
-        <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:16,marginBottom:56}} className="sg">
-          <StatCard label="Films"   value={movies.length}     desc="dans le catalogue"   to="/films"/>
-          <StatCard label="Salles"  value={rooms.length}      desc="salles configurées"  to="/salles"/>
-          <StatCard label="Séances" value={screenings.length} desc="séances planifiées"  to="/planning"/>
-        </div>
+      <div style={{maxWidth:1400,margin:'0 auto',padding:'48px 28px 72px'}}>
 
         {trending.length>0&&(
-          <section style={{marginBottom:48}}>
-            <SecTitle>Tendances</SecTitle>
-            <div style={{display:'grid',gridTemplateColumns:'repeat(5,1fr)',gap:14}} className="g5">
-              {trending.map(m=><MovieCard key={m.id} movie={m}/>)}
-            </div>
-          </section>
+          <ScrollSection title="Tendances" seeAllTo="/films">
+            {trending.map(m=>(
+              <div key={m.id} style={{width:185,flexShrink:0}}>
+                <MovieCard movie={m}/>
+              </div>
+            ))}
+          </ScrollSection>
         )}
 
         {latest.length>0&&(
-          <section style={{marginBottom:48}}>
-            <SecTitle>Nouveaux Films</SecTitle>
-            <div style={{display:'grid',gridTemplateColumns:'repeat(5,1fr)',gap:14}} className="g5">
-              {latest.map(m=><MovieCard key={m.id} movie={m}/>)}
-            </div>
-          </section>
-        )}
-
-        {banners.length>0&&(
-          <section style={{marginBottom:48}}>
-            <SecTitle>À l'affiche</SecTitle>
-            <div style={{display:'grid',gridTemplateColumns:'repeat(2,1fr)',gap:16}} className="g2r">
-              {banners.map(m=><WideCard key={m.id} movie={m}/>)}
-            </div>
-          </section>
+          <ScrollSection title="Nouveaux Films" seeAllTo="/films">
+            {latest.map(m=>(
+              <div key={m.id} style={{width:185,flexShrink:0}}>
+                <MovieCard movie={m}/>
+              </div>
+            ))}
+          </ScrollSection>
         )}
 
         {screenings.length>0&&(
-          <section>
-            <SecTitle>Prochaines séances</SecTitle>
+          <section style={{marginBottom:52}}>
+            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:20}}>
+              <h2 className="sec-title">Prochaines séances</h2>
+              <Link to="/planning" style={{fontSize:13,color:'var(--accent)',fontWeight:600}}>Voir tout →</Link>
+            </div>
             <div style={{display:'flex',flexDirection:'column',gap:8}}>
               {screenings.slice(-5).reverse().map(s=><ScreeningRow key={s.id} s={s}/>)}
             </div>
           </section>
         )}
+
+        <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:16}} className="sg">
+          <StatCard label="Films"   value={movies.length}     desc="dans le catalogue"   to="/films"/>
+          <StatCard label="Salles"  value={rooms.length}      desc="salles configurées"  to="/salles"/>
+          <StatCard label="Séances" value={screenings.length} desc="séances planifiées"  to="/planning"/>
+        </div>
       </div>
     </div>
   );
