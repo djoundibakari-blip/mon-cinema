@@ -191,6 +191,63 @@ input, select, textarea { font-family: 'Poppins', sans-serif; }
 /* ─── Screening row ─────────────────────────────────── */
 .sr:hover { border-color: rgba(232,124,30,.3) !important; }
 
+/* ─── Modal ─────────────────────────────────────────── */
+@keyframes backdropIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(.96) translateY(16px); }
+  to   { opacity: 1; transform: scale(1)   translateY(0); }
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: backdropIn .2s ease both;
+}
+
+.modal-box {
+  background: #1a1a1a;
+  border: 1px solid #2a2a2a;
+  border-radius: 14px;
+  max-width: 860px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  scrollbar-width: thin;
+  scrollbar-color: #3a3a3a transparent;
+  animation: modalIn .28s var(--ease) both;
+}
+.modal-box::-webkit-scrollbar { width: 4px; }
+.modal-box::-webkit-scrollbar-thumb { background: #3a3a3a; border-radius: 4px; }
+
+.modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 10;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(0,0,0,.65);
+  color: #fff;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .2s;
+  border: 1px solid rgba(255,255,255,.18);
+  cursor: pointer;
+}
+.modal-close:hover { background: rgba(255,255,255,.18); }
+
 /* ─── Toast animation ───────────────────────────────── */
 @keyframes tIn  { from { transform: translateX(110%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 @keyframes tOut { from { opacity: 1; } to { opacity: 0; transform: translateX(50%); } }

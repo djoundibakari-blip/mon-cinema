@@ -1,6 +1,7 @@
 import{useEffect,useState}from'react';
 import{api}from'../api';
 import MovieCard from'../components/MovieCard';
+import MovieModal from'../components/MovieModal';
 import{Input,Textarea,BtnPrimary,FormCard,Grid2,Field}from'../components/FormInput';
 
 const PP=8;
@@ -19,6 +20,7 @@ export default function Films({toast}){
   const[movies,setMovies]=useState([]);
   const[page,setPage]=useState(1);
   const[form,setForm]=useState(empty);
+  const[selected,setSelected]=useState(null);
   const load=()=>api.getMovies().then(setMovies);
   useEffect(()=>{load();},[]);
   const f=k=>e=>setForm(p=>({...p,[k]:e.target.value}));
@@ -41,6 +43,7 @@ export default function Films({toast}){
 
   return(
     <div style={{background:'var(--bg)',minHeight:'100vh',padding:'40px 28px',maxWidth:1280,margin:'0 auto'}} className="page-enter">
+      {selected&&<MovieModal movie={selected} onClose={()=>setSelected(null)}/> }
       <div style={{marginBottom:32}}>
         <h1 style={{fontSize:26,fontWeight:800,letterSpacing:'-0.5px'}}>Catalogue <span style={{color:'var(--accent)'}}>Films</span></h1>
         <p style={{fontSize:13,color:'var(--muted)',marginTop:6}}>{movies.length} film{movies.length!==1?'s':''} enregistré{movies.length!==1?'s':''}</p>
@@ -75,7 +78,7 @@ export default function Films({toast}){
       {slice.length===0
         ?<EmptyState/>
         :<div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:16}} className="fg">
-          {slice.map(m=><MovieCard key={m.id} movie={m} onDelete={handleDelete}/>)}
+          {slice.map(m=><MovieCard key={m.id} movie={m} onDelete={handleDelete} onClick={setSelected}/>)}
         </div>
       }
     </div>

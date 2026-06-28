@@ -11,7 +11,7 @@ const GBG={
   'Drama':'linear-gradient(160deg,#000a0a,#004050)',
 };
 
-export default function MovieCard({movie,onDelete,size}){
+export default function MovieCard({movie,onDelete,onClick,size}){
   const[imgErr,setImgErr]=useState(false);
   const h=size==='lg'?340:248;
   const bg=GBG[movie.genre]||'linear-gradient(160deg,#0a0a0b,#1a1d27)';
@@ -25,7 +25,7 @@ export default function MovieCard({movie,onDelete,size}){
   }
 
   return(
-    <div className="mc" style={{background:bg,position:'relative'}}>
+    <div className="mc" style={{background:bg,position:'relative',cursor:'pointer'}} onClick={()=>onClick&&onClick(movie)}>
       <div style={{height:h,overflow:'hidden',position:'relative',display:'flex',alignItems:'center',justifyContent:'center'}}>
         {hasImg&&(
           <img src={movie.image_url} alt={movie.title} onError={()=>setImgErr(true)}

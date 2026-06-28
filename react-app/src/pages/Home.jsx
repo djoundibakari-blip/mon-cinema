@@ -3,6 +3,7 @@ import{Link}from'react-router-dom';
 import{api}from'../api';
 import Hero from'../components/Hero';
 import MovieCard from'../components/MovieCard';
+import MovieModal from'../components/MovieModal';
 
 function ScrollSection({title,seeAllTo,children}){
   const ref=useRef(null);
@@ -62,6 +63,7 @@ export default function Home(){
   const[movies,setMovies]=useState([]);
   const[rooms,setRooms]=useState([]);
   const[screenings,setScreenings]=useState([]);
+  const[selected,setSelected]=useState(null);
   useEffect(()=>{
     api.getMovies().then(setMovies);
     api.getRooms().then(setRooms);
@@ -73,6 +75,7 @@ export default function Home(){
 
   return(
     <div style={{background:'var(--bg)',minHeight:'100vh'}} className="page-enter">
+      {selected&&<MovieModal movie={selected} onClose={()=>setSelected(null)}/>}
       <Hero movie={movies[0]||null}/>
 
       <div style={{maxWidth:1400,margin:'0 auto',padding:'48px 28px 72px'}}>
@@ -81,7 +84,7 @@ export default function Home(){
           <ScrollSection title="Tendances" seeAllTo="/films">
             {trending.map(m=>(
               <div key={m.id} style={{width:185,flexShrink:0}}>
-                <MovieCard movie={m}/>
+                <MovieCard movie={m} onClick={setSelected}/>
               </div>
             ))}
           </ScrollSection>
@@ -91,7 +94,7 @@ export default function Home(){
           <ScrollSection title="Nouveaux Films" seeAllTo="/films">
             {latest.map(m=>(
               <div key={m.id} style={{width:185,flexShrink:0}}>
-                <MovieCard movie={m}/>
+                <MovieCard movie={m} onClick={setSelected}/>
               </div>
             ))}
           </ScrollSection>
